@@ -1,0 +1,345 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Illari Configuration v1.0",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "ip": {
+      "type": "string",
+      "format": "ipv4"
+    },
+    "oscPort": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535
+    },
+    "addressing": {
+      "type": "object",
+      "properties": {
+        "light": {
+          "const": "/light/{slug}/{command}"
+        },
+        "room": {
+          "const": "/room/{slug}/{command}"
+        },
+        "scene": {
+          "const": "/room/{room}/scene/{scene}/activate"
+        },
+        "gradient": {
+          "const": "/light/{slug}/gradient/{command}"
+        },
+        "realtime": {
+          "type": "object",
+          "properties": {
+            "start": {
+              "const": "/stream/start"
+            },
+            "stop": {
+              "const": "/stream/stop"
+            },
+            "status": {
+              "const": "/stream/status"
+            },
+            "area": {
+              "const": "/stream/area/{command}"
+            },
+            "light": {
+              "const": "/stream/light/{slug}/{command}"
+            },
+            "room": {
+              "const": "/stream/room/{slug}/{command}"
+            },
+            "gradient": {
+              "const": "/stream/light/{slug}/gradient/{command}"
+            }
+          },
+          "required": [
+            "start",
+            "stop",
+            "status",
+            "area",
+            "light",
+            "room",
+            "gradient"
+          ],
+          "additionalProperties": false
+        },
+        "commands": {
+          "type": "object",
+          "properties": {
+            "on": {
+              "const": "on"
+            },
+            "off": {
+              "const": "off"
+            },
+            "hue": {
+              "const": "hue"
+            },
+            "saturation": {
+              "const": "saturation"
+            },
+            "lightness": {
+              "const": "lightness"
+            },
+            "brightness": {
+              "const": "brightness"
+            },
+            "b": {
+              "const": "b"
+            },
+            "hsl": {
+              "const": "hsl"
+            },
+            "ct": {
+              "const": "ct"
+            },
+            "hslb": {
+              "const": "hslb"
+            },
+            "ctb": {
+              "const": "ctb"
+            },
+            "set": {
+              "const": "set"
+            }
+          },
+          "required": [
+            "on",
+            "off",
+            "hue",
+            "saturation",
+            "lightness",
+            "brightness",
+            "b",
+            "hsl",
+            "ct",
+            "hslb",
+            "ctb",
+            "set"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "light",
+        "room",
+        "scene",
+        "gradient",
+        "realtime",
+        "commands"
+      ],
+      "additionalProperties": false
+    },
+    "lights": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/light"
+      }
+    },
+    "rooms": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/room"
+      }
+    },
+    "realtime": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "enum": [
+            "idle",
+            "starting",
+            "active",
+            "stopping",
+            "error"
+          ]
+        },
+        "area": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/area"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "area"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "ip",
+    "oscPort",
+    "addressing",
+    "lights",
+    "rooms",
+    "realtime"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "capabilities": {
+      "type": "object",
+      "properties": {
+        "power": {
+          "type": "boolean"
+        },
+        "brightness": {
+          "type": "boolean"
+        },
+        "color": {
+          "type": "boolean"
+        },
+        "colorTemperature": {
+          "oneOf": [
+            {
+              "type": "array",
+              "maxItems": 0
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          ]
+        },
+        "gradient": {
+          "type": "boolean",
+          "description": "Gradient support on a light or at least one eligible member of an aggregate."
+        }
+      },
+      "required": [
+        "power",
+        "brightness",
+        "color",
+        "colorTemperature",
+        "gradient"
+      ],
+      "additionalProperties": false,
+      "description": "For aggregate targets, booleans are OR across eligible members; CT is [] if none support CT, otherwise the envelope [minimum member minimum, maximum member maximum]. Aggregate gradient support does not imply a group gradient OSC address. Cross-resource rules require semantic validation."
+    },
+    "light": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 48
+        },
+        "capabilities": {
+          "$ref": "#/$defs/capabilities"
+        }
+      },
+      "required": [
+        "name",
+        "slug",
+        "capabilities"
+      ],
+      "additionalProperties": false
+    },
+    "room": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 48
+        },
+        "capabilities": {
+          "$ref": "#/$defs/capabilities"
+        },
+        "lights": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "maxLength": 48
+          }
+        },
+        "scenes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/scene"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "slug",
+        "capabilities",
+        "lights",
+        "scenes"
+      ],
+      "additionalProperties": false
+    },
+    "scene": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 48
+        }
+      },
+      "required": [
+        "name",
+        "slug"
+      ],
+      "additionalProperties": false
+    },
+    "area": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+          "maxLength": 48
+        },
+        "capabilities": {
+          "$ref": "#/$defs/capabilities"
+        },
+        "lights": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/light"
+          }
+        }
+      },
+      "required": [
+        "name",
+        "slug",
+        "capabilities",
+        "lights"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

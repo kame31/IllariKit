@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "ip": "192.0.2.42",
+  "oscPort": 9000,
+  "addressing": {
+    "light": "/light/{slug}/{command}",
+    "room": "/room/{slug}/{command}",
+    "scene": "/room/{room}/scene/{scene}/activate",
+    "gradient": "/light/{slug}/gradient/{command}",
+    "realtime": {
+      "start": "/stream/start",
+      "stop": "/stream/stop",
+      "status": "/stream/status",
+      "area": "/stream/area/{command}",
+      "light": "/stream/light/{slug}/{command}",
+      "room": "/stream/room/{slug}/{command}",
+      "gradient": "/stream/light/{slug}/gradient/{command}"
+    },
+    "commands": {
+      "on": "on",
+      "off": "off",
+      "hue": "hue",
+      "saturation": "saturation",
+      "lightness": "lightness",
+      "brightness": "brightness",
+      "b": "b",
+      "hsl": "hsl",
+      "ct": "ct",
+      "hslb": "hslb",
+      "ctb": "ctb",
+      "set": "set"
+    }
+  },
+  "lights": [
+    {
+      "name": "Desk Lamp",
+      "slug": "desk-lamp",
+      "capabilities": {
+        "power": true,
+        "brightness": true,
+        "color": true,
+        "colorTemperature": [
+          2000,
+          6500
+        ],
+        "gradient": false
+      }
+    },
+    {
+      "name": "Omniglow",
+      "slug": "omniglow",
+      "capabilities": {
+        "power": true,
+        "brightness": true,
+        "color": true,
+        "colorTemperature": [
+          2000,
+          6500
+        ],
+        "gradient": true
+      }
+    },
+    {
+      "name": "Reading Lamp",
+      "slug": "reading-lamp",
+      "capabilities": {
+        "power": true,
+        "brightness": true,
+        "color": false,
+        "colorTemperature": [
+          2200,
+          4000
+        ],
+        "gradient": false
+      }
+    },
+    {
+      "name": "Desk Lamp",
+      "slug": "desk-lamp-2",
+      "capabilities": {
+        "power": true,
+        "brightness": true,
+        "color": false,
+        "colorTemperature": [],
+        "gradient": false
+      }
+    },
+    {
+      "name": "Fan",
+      "slug": "fan",
+      "capabilities": {
+        "power": true,
+        "brightness": false,
+        "color": false,
+        "colorTemperature": [],
+        "gradient": false
+      }
+    }
+  ],
+  "rooms": [
+    {
+      "name": "Living Room",
+      "slug": "living-room",
+      "capabilities": {
+        "power": true,
+        "brightness": true,
+        "color": true,
+        "colorTemperature": [
+          2000,
+          6500
+        ],
+        "gradient": true
+      },
+      "lights": [
+        "desk-lamp",
+        "omniglow"
+      ],
+      "scenes": [
+        {
+          "name": "Night",
+          "slug": "night"
+        },
+        {
+          "name": "Focus",
+          "slug": "focus"
+        }
+      ]
+    },
+    {
+      "name": "Study",
+      "slug": "study",
+      "lights": [
+        "reading-lamp",
+        "desk-lamp-2",
+        "fan"
+      ],
+      "capabilities": {
+        "power": true,
+        "brightness": true,
+        "color": false,
+        "colorTemperature": [
+          2200,
+          4000
+        ],
+        "gradient": false
+      },
+      "scenes": [
+        {
+          "name": "Focus",
+          "slug": "focus"
+        }
+      ]
+    }
+  ],
+  "realtime": {
+    "state": "idle",
+    "area": {
+      "name": "Living Room",
+      "slug": "living-room",
+      "capabilities": {
+        "power": true,
+        "brightness": true,
+        "color": true,
+        "colorTemperature": [
+          2000,
+          6500
+        ],
+        "gradient": true
+      },
+      "lights": [
+        {
+          "name": "Desk Lamp",
+          "slug": "desk-lamp",
+          "capabilities": {
+            "power": true,
+            "brightness": true,
+            "color": true,
+            "colorTemperature": [
+              2100,
+              6000
+            ],
+            "gradient": false
+          }
+        },
+        {
+          "name": "Omniglow",
+          "slug": "omniglow",
+          "capabilities": {
+            "power": true,
+            "brightness": true,
+            "color": true,
+            "colorTemperature": [
+              2000,
+              6500
+            ],
+            "gradient": true
+          }
+        }
+      ]
+    }
+  }
+}
