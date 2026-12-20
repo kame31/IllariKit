@@ -120,7 +120,7 @@ public enum LoadState: Equatable, Sendable {
         loader = nil
         callbacks.removeAll()
         outbox.cancel()
-        realtime.shutdown()
+        realtime.shutdown(self)
         transport?.close()
         transport = nil
         config = nil

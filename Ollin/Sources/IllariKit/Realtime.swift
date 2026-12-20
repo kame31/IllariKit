@@ -152,10 +152,10 @@ public enum SessionState: Equatable, Sendable {
         }
         if wasReserved != reserved || wasReady != isReady { fence() }
     }
-    func shutdown() {
+    func shutdown(_ client: Illari) {
         monitor?.cancel()
         monitor = nil
-        if initiated && request != .stop { send("stop") }
+        if initiated, request != .stop, let path = client.config?.paths.realtime["stop"] { client.transport?.send(OSCMessage(path)) }
         initiated = false
         request = nil
         state = .idle
