@@ -1,7 +1,7 @@
 # Illari Configuration Specification
 
-**Illari by Lumos Ra · Version 1.0 · 16 December 2026**  
-Status: Discovery contract v1.  
+**Illari by Lumos Ra · Version 1.0 · 16 December 2026**
+Status: Discovery contract v1.
 Protocol baseline: Illari OSC Developer Reference v0.2 (13 December 2026).
 
 ## 1. Purpose
