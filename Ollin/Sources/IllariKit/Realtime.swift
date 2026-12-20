@@ -81,12 +81,17 @@ public enum SessionState: Equatable, Sendable {
         fence()
         status()
     }
+    func cancelPreflight() {
+        guard request == .checkIdle else { return }
+        request = nil
+        state = .error
+        reason = "Start cancelled"
+    }
+
     /// Suspend output and request release only for a locally initiated session.
     public func stop() {
         if request == .checkIdle {
-            request = nil
-            state = .error
-            reason = "Start cancelled"
+            cancelPreflight()
             status()
             return
         }

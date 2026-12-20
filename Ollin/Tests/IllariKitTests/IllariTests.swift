@@ -473,3 +473,29 @@ extension IllariTests {
         #expect(wire.sent.count == 2)
     }
 }
+
+extension IllariTests {
+    @Test func socketFailureAfterFetch() async throws {
+        let rig = Illari("invalid", replyPort: 65536)
+        let fixture = try snapshot()
+        rig.reload(nil, fetch: { _ in fixture })
+        for _ in 0..<100 where rig.state == .loading {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(rig.state == .error("Invalid UDP reply port"))
+        #expect(rig.schemaVersion == nil)
+    }
+
+    @Test func reloadWhileCheckingIdle() async throws {
+        let (rig, wire) = try client()
+        let fixture = try snapshot()
+        rig.realtime.start()
+        rig.reload(nil, fetch: { _ in fixture })
+        rig.realtime.receive(status("idle"))
+        for _ in 0..<100 where rig.state == .loading {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(rig.state == .ready)
+        #expect(wire.sent.allSatisfy { $0.address == "/stream/status" })
+    }
+}

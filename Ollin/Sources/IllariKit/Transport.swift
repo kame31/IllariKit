@@ -11,6 +11,7 @@ import OllinOSC
 // A single nonblocking IPv4 socket allows checking the status sender and
 // advertising the actual bound reply port, including an OS-assigned port.
 @MainActor final class UDP: Transport {
+    var report: ((String) -> Void)?
     private let descriptor: Int32
     private var destination: sockaddr_in
     private var receive: @MainActor (OSCMessage) -> Void
@@ -82,7 +83,9 @@ import OllinOSC
         message.encode().withUnsafeBytes { bytes in
             withUnsafePointer(to: &address) { ptr in
                 ptr.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                    _ = sendto(descriptor, bytes.baseAddress, bytes.count, 0, $0, size)
+                    if sendto(descriptor, bytes.baseAddress, bytes.count, 0, $0, size) < 0 {
+                        report?("OSC send failed: "+String(cString:strerror(errno)))
+                    }
                 }
             }
         }

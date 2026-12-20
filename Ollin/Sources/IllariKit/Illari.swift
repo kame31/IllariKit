@@ -85,20 +85,28 @@ public enum LoadState: Equatable, Sendable {
 
     /// Suspend output and replace discovery atomically on success.
     public func reload(_ url: String? = nil) {
+        reload(url, fetch: Configuration.fetch)
+    }
+
+    func reload(_ url: String?, fetch: @escaping @Sendable (String) async throws -> Configuration) {
         let location = url ?? configurationURL
         guard location == configurationURL || !realtime.initiated else {
             report("Stop the stream before changing host")
             return
         }
         configurationURL = location
+        realtime.cancelPreflight()
         loader?.cancel()
         outbox.cancel()
         state = .loading
         diagnostic = nil
         loader = Task { [weak self] in
             do {
-                let value = try await Configuration.fetch(location)
+                let value = try await fetch(location)
                 guard !Task.isCancelled else { return }
+                // Installation can fail after HTTP succeeds. Do not treat
+                // a local socket or ownership error as a cancelled fetch.
+                self?.loader = nil
                 try self?.install(value)
             } catch {
                 guard !Task.isCancelled else { return }
@@ -127,6 +135,9 @@ public enum LoadState: Equatable, Sendable {
             } else {
                 let next = try mock ?? UDP(value, replyPort: replyPort, receive: receive)
                 transport?.close()
+                if let udp = next as? UDP {
+                    udp.report = { [weak self] in self?.report($0) }
+                }
                 transport = next
             }
             identity = generation
