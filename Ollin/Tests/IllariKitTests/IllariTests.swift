@@ -499,3 +499,19 @@ extension IllariTests {
         #expect(wire.sent.allSatisfy { $0.address == "/stream/status" })
     }
 }
+
+extension IllariTests {
+    @Test func scriptDiscoveryAndFlush() async throws {
+        let (rig, wire) = try client()
+        let fixture = try snapshot()
+        rig.reload(nil, fetch: { _ in fixture })
+        try await rig.waitUntilReady()
+        #expect(rig.state == .ready)
+        rig.light("desk-lamp").on()
+        rig.flush()
+        #expect(wire.sent.last?.address == "/light/desk-lamp/on")
+
+        rig.reload(nil, fetch: { _ in throw Invalid("No configuration") })
+        await #expect(throws: Invalid.self) { try await rig.waitUntilReady() }
+    }
+}

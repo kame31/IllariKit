@@ -24,6 +24,8 @@ override func setup() {
 - `reload(_ url: String? = nil)` cancels the previous load and queued output. The previous resources remain inspectable on failure, with controls suspended until a successful reload. A changed endpoint invalidates handles. Stop an initiated session before changing endpoint or area. No state is replayed.
 - `shutdown()` cancels work, clears callbacks and resources, requests Stop for a locally initiated session and closes UDP. The extension's `setup(_:)` and `beforeDraw(_:)` handle sketch attachment and replacement. Explicitly stop and confirm idle before quitting when release matters. Process crashes and packet loss can defeat cleanup.
 
+In [command-line programs](../Examples/00-FirstLight/main.swift), use `try await rig.waitUntilReady()` to wait for discovery or catch a configuration error. Call `rig.flush()` after the last command to dispatch pending messages before exit. This bypasses the scheduled delay and does not confirm delivery. In a draw loop let the scheduler flush automatically.
+
 ## Discover and select
 
 ```swift

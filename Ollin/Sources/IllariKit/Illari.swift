@@ -54,6 +54,21 @@ public enum LoadState: Equatable, Sendable {
         reload()
     }
 
+    /// Wait for discovery in a script without a sketch or render loop.
+    public func waitUntilReady() async throws {
+        while state == .loading, let loader {
+            await loader.value
+            try Task.checkCancellation()
+        }
+        if case .error(let message) = state { throw Invalid(message) }
+    }
+
+    /// Dispatch pending OSC messages before a short-lived program exits.
+    /// This does not wait for physical output or a network acknowledgement.
+    public func flush() {
+        outbox.flush()
+    }
+
     /// Register the current sketch without changing lights.
     public func setup(_ sketch: Sketch) {
         // Ollin carries old extensions into a replacement instance and calls

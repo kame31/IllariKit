@@ -14,7 +14,10 @@ let package = Package(
         .package(
             url: "https://github.com/eaviles/Ollin.git", revision: "8e43b5381a68de8ce0e7513e19e83874f9e0015c"),
     ],
-    targets: [.target(name: "Studio", dependencies: common, path: "Shared")]
+    targets: [
+        .executableTarget(name: "FirstLight", dependencies: common, path: "00-FirstLight"),
+        .target(name: "Studio", dependencies: common, path: "Shared"),
+    ]
         + sketches.enumerated().map { index, name in
             .executableTarget(
                 name: name,

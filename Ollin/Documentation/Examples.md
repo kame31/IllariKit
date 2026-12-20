@@ -1,8 +1,22 @@
-# Interactive sketches
+# IllariKit examples
 
 Enable OSC and open the [Examples package](../Examples/Package.swift) in Xcode, or run the commands below from the repository root. Each sketch imports the local IllariKit package. The [shared canvas](../Examples/Shared/Study.swift) contains the connection, status strip and common controls.
 
-All sketches start with `http://127.0.0.1:9001/config.json`. Set `ILLARI_URL` before launch or edit **Config URL** in Ollin's inspector (⌘/) and click **Reload** or press **R**. The bottom strip shows discovery, session state, reason and the last client diagnostic. Use the page arrows for longer lists.
+## 00 · [First Light](../Examples/00-FirstLight/main.swift)
+
+No window or draw loop is needed. Supply the complete configuration URL directly in the initializer. This example uses the local Illari URL.
+
+```swift
+let illari = Illari("http://127.0.0.1:9001/config.json")
+```
+
+Run `swift run --package-path Ollin/Examples FirstLight` to print the lights, rooms and selected Entertainment area with its members. The [console helper](../Examples/00-FirstLight/PrintResources.swift) prints slugs in brackets. Discovery v1 exposes at most one selected area.
+
+To turn on a color light at 10% brightness in orange, pass its slug, for example `swift run --package-path Ollin/Examples FirstLight desk-lamp`. The program flushes the request before exiting. With no slug it leaves lighting unchanged.
+
+## Interactive sketches
+
+The four graphical sketches start with `http://127.0.0.1:9001/config.json`. Set `ILLARI_URL` before launch or edit **Config URL** in Ollin's inspector (⌘/) and click **Reload** or press **R**. The bottom strip shows discovery, session state, reason and the last client diagnostic. Use the page arrows for longer lists.
 
 **App default** omits transition time. Click the slider for 0...60 seconds or enter a precise value in the inspector and turn off Use App Default. Zero requests an immediate change. Loading a configuration or previewing an animation without playback sends no lighting commands. Begin at low gain and check power before increasing brightness.
 

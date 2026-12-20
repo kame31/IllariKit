@@ -5,6 +5,10 @@ IllariKit is the developer toolkit for **Illari by Lumos Ra**. Discover the ligh
 - **[Ollin and Swift](Ollin/README.md)** — Install the macOS package, run a sketch or explore the [API](Ollin/Documentation/API.md) and [four interactive examples](Ollin/Documentation/Examples.md).
 - **[OSC Developer Reference](Documentation/OSC/DeveloperReference.md)** — Use any OSC sender. Start with the [configuration specification](Documentation/OSC/ConfigurationSpecification.md), [JSON Schema](Documentation/OSC/config.schema.json) and [synthetic snapshot](Documentation/OSC/config.example.json).
 
+## Start without a GUI
+
+Enable OSC and open [First Light](Ollin/Examples/00-FirstLight/main.swift). Supply your Config URL in `Illari("http://127.0.0.1:9001/config.json")`. Run `swift run --package-path Ollin/Examples FirstLight` to list lights, rooms and the selected Entertainment area without changing the lights.
+
 ## Try a sketch
 
 Enable OSC in Illari and copy its Config URL. This sketch previews orange locally. Click to request low output on the first discovered light that supports color, gain and power.
