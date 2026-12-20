@@ -1,10 +1,12 @@
+import AppKit
 import Foundation
 import Ollin
 import OllinOSC
 
 /// Discovery state. Ready means the snapshot validated, not that UDP reached Illari.
 public enum LoadState: Equatable, Sendable {
-    case loading, ready, error(String)
+    case loading, ready
+    case error(String)
 }
 
 /// A sketch-scoped connection. Keep a strong reference and register it with extend.
@@ -19,19 +21,23 @@ public enum LoadState: Equatable, Sendable {
     public var maxSendRate: Double {
         get { outbox.frequency }
         set {
-            guard newValue.isFinite && newValue >= 1 else { report("Expected at least 1 Hz"); return }
+            guard newValue.isFinite && newValue >= 1 else {
+                report("Expected at least 1 Hz")
+                return
+            }
             outbox.frequency = newValue
         }
     }
     private let replyPort: Int
-    private var loader: Task<Void,Never>?
-    private var callbacks: [(Illari)->Void] = []
+    private var loader: Task<Void, Never>?
+    private var callbacks: [(Illari) -> Void] = []
     private weak var sketch: Sketch?
     private var attached = false
+    private var termination: NSObjectProtocol?
     private(set) var config: Configuration?
     var transport: Transport?
     let outbox = Outbox()
-    var curves = [String:Set<Int>]()
+    var curves = [String: Set<Int>]()
     var identity = UUID()
 
     /// Load a configuration asynchronously. Reply port zero requests a free port.
@@ -50,6 +56,20 @@ public enum LoadState: Equatable, Sendable {
 
     /// Register the current sketch without changing lights.
     public func setup(_ sketch: Sketch) {
+        // Ollin carries old extensions into a replacement instance and calls
+        // setup again. Retire this client's resources before the new draw.
+        if attached && self.sketch !== sketch {
+            shutdown()
+            return
+        }
+        if termination == nil {
+            termination = NotificationCenter.default.addObserver(
+                forName: NSApplication.willTerminateNotification,
+                object: nil, queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.shutdown() }
+            }
+        }
         self.sketch = sketch
         attached = true
     }
@@ -59,14 +79,17 @@ public enum LoadState: Equatable, Sendable {
     }
 
     /// Run once at the next successful load, or immediately if already ready.
-    public func onReady(_ callback: @escaping (Illari)->Void) {
+    public func onReady(_ callback: @escaping (Illari) -> Void) {
         if state == .ready { callback(self) } else { callbacks.append(callback) }
     }
 
     /// Suspend output and replace discovery atomically on success.
     public func reload(_ url: String? = nil) {
         let location = url ?? configurationURL
-        guard location == configurationURL || !realtime.initiated else { report("Stop the stream before changing host"); return }
+        guard location == configurationURL || !realtime.initiated else {
+            report("Stop the stream before changing host")
+            return
+        }
         configurationURL = location
         loader?.cancel()
         outbox.cancel()
@@ -79,7 +102,7 @@ public enum LoadState: Equatable, Sendable {
                 try self?.install(value)
             } catch {
                 guard !Task.isCancelled else { return }
-                self?.fail(String(describing:error))
+                self?.fail(String(describing: error))
             }
         }
     }
@@ -87,16 +110,25 @@ public enum LoadState: Equatable, Sendable {
     func install(_ value: Configuration, using mock: Transport? = nil) throws {
         loader?.cancel()
         let same = ip == value.data.ip && oscPort == value.data.oscPort
-        let sameArea = config?.area?.slug == value.area?.slug && Set(config?.members.keys.map{$0} ?? []) == Set(value.members.keys)
-        try require(!realtime.initiated || (same && sameArea), "Stop the current stream before switching endpoint or area")
+        let sameArea =
+            config?.area?.slug == value.area?.slug
+            && Set(config?.members.keys.map { $0 } ?? []) == Set(value.members.keys)
+        try require(
+            !realtime.initiated || (same && sameArea),
+            "Stop the current stream before switching endpoint or area")
         if !same || mock != nil {
             let generation = UUID()
-            let next = try mock ?? UDP(value, replyPort:replyPort) { [weak self] message in
+            let receive: @MainActor (OSCMessage) -> Void = { [weak self] message in
                 guard let self, self.identity == generation else { return }
                 self.realtime.receive(message)
             }
-            transport?.close()
-            transport = next
+            if let udp = transport as? UDP, mock == nil && replyPort != 0 {
+                try udp.retarget(value, receive: receive)
+            } else {
+                let next = try mock ?? UDP(value, replyPort: replyPort, receive: receive)
+                transport?.close()
+                transport = next
+            }
             identity = generation
         }
         config = value
@@ -111,10 +143,20 @@ public enum LoadState: Equatable, Sendable {
     }
 
     func report(_ message: String) { diagnostic = message }
-    private func fail(_ message: String) { state = .error(message); report(message) }
+    private func fail(_ message: String) {
+        state = .error(message)
+        report(message)
+    }
+
+    /// Abandon queued continuous edits when an interaction changes scope.
+    public func cancelPendingUpdates() {
+        for slug in outbox.cancelContinuous() { curves[slug] = nil }
+    }
 
     /// Discard pending state, cancel discovery and release UDP resources.
     public func shutdown() {
+        if let termination { NotificationCenter.default.removeObserver(termination) }
+        termination = nil
         attached = false
         loader?.cancel()
         loader = nil

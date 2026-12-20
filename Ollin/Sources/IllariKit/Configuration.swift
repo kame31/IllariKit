@@ -1,5 +1,5 @@
-import Foundation
 import Darwin
+import Foundation
 
 /// Operations advertised for a light, or the union for a group.
 public struct Capabilities: Codable, Equatable, Sendable {
@@ -8,7 +8,8 @@ public struct Capabilities: Codable, Equatable, Sendable {
     /// Inclusive Kelvin bounds, or nil for a target without CT.
     public var kelvin: ClosedRange<Int>? {
         guard colorTemperature.count == 2, colorTemperature[0] > 0,
-              colorTemperature[1] >= colorTemperature[0] else { return nil }
+            colorTemperature[1] >= colorTemperature[0]
+        else { return nil }
         return colorTemperature[0]...colorTemperature[1]
     }
     var valid: Bool { colorTemperature.isEmpty || kelvin != nil }
@@ -16,9 +17,10 @@ public struct Capabilities: Codable, Equatable, Sendable {
     static func union(_ members: [Self]) -> Self {
         let ranges = members.compactMap(\.kelvin)
         let bounds = ranges.isEmpty ? [] : [ranges.map(\.lowerBound).min()!, ranges.map(\.upperBound).max()!]
-        return Self(power: members.contains(where: \.power), brightness: members.contains(where: \.brightness),
-                    color: members.contains(where: \.color), gradient: members.contains(where: \.gradient),
-                    colorTemperature: bounds)
+        return Self(
+            power: members.contains(where: \.power), brightness: members.contains(where: \.brightness),
+            color: members.contains(where: \.color), gradient: members.contains(where: \.gradient),
+            colorTemperature: bounds)
     }
 }
 
@@ -65,7 +67,7 @@ struct Snapshot: Codable, Sendable {
     }
     struct Addresses: Codable, Sendable {
         let light, room, scene, gradient: String
-        let realtime, commands: [String:String]
+        let realtime, commands: [String: String]
     }
     let schemaVersion, oscPort: Int
     let ip: String
@@ -77,8 +79,8 @@ struct Snapshot: Codable, Sendable {
 
 struct Configuration: Sendable {
     let data: Snapshot
-    let lights, members: [String:Lamp]
-    let rooms: [String:Group]
+    let lights, members: [String: Lamp]
+    let rooms: [String: Group]
     var area: Area? { data.realtime.area }
     var paths: Snapshot.Addresses { data.addressing }
 
@@ -88,28 +90,37 @@ struct Configuration: Sendable {
         // Codable ignores extra keys. A round trip enforces closed objects and the required nullable area.
         let original = try JSONSerialization.jsonObject(with: bytes) as? NSDictionary
         let normalized = try JSONSerialization.jsonObject(with: JSONEncoder().encode(d))
-        try require(original?.isEqual(normalized) == true, "Unknown configuration fields or missing realtime.area")
+        try require(
+            original?.isEqual(normalized) == true, "Unknown configuration fields or missing realtime.area")
         var ip = in_addr()
-        try require(!d.ip.utf8.contains(0) && inet_pton(AF_INET,d.ip,&ip) == 1 &&
-                    ip.s_addr != 0 && (1...65535).contains(d.oscPort), "Invalid OSC endpoint")
+        try require(
+            !d.ip.utf8.contains(0) && inet_pton(AF_INET, d.ip, &ip) == 1 && ip.s_addr != 0
+                && (1...65535).contains(d.oscPort), "Invalid OSC endpoint")
         let a = d.addressing
-        let keys = "on off hue saturation lightness brightness b hsl ct hslb ctb set".components(separatedBy: " ")
-        try require(a.light == "/light/{slug}/{command}" && a.room == "/room/{slug}/{command}" &&
-            a.scene == "/room/{room}/scene/{scene}/activate" && a.gradient == "/light/{slug}/gradient/{command}" &&
-            a.commands == Dictionary(uniqueKeysWithValues: keys.map { ($0,$0) }) &&
-            a.realtime == ["start":"/stream/start","stop":"/stream/stop","status":"/stream/status",
-               "area":"/stream/area/{command}", "light":"/stream"+a.light, "room":"/stream"+a.room,
-               "gradient":"/stream"+a.gradient], "Invalid v1 OSC templates or command map")
+        let keys = "on off hue saturation lightness brightness b hsl ct hslb ctb set".components(
+            separatedBy: " ")
+        try require(
+            a.light == "/light/{slug}/{command}" && a.room == "/room/{slug}/{command}"
+                && a.scene == "/room/{room}/scene/{scene}/activate"
+                && a.gradient == "/light/{slug}/gradient/{command}"
+                && a.commands == Dictionary(uniqueKeysWithValues: keys.map { ($0, $0) })
+                && a.realtime == [
+                    "start": "/stream/start", "stop": "/stream/stop", "status": "/stream/status",
+                    "area": "/stream/area/{command}", "light": "/stream" + a.light, "room": "/stream" + a.room,
+                    "gradient": "/stream" + a.gradient,
+                ], "Invalid v1 OSC templates or command map")
         let stream = d.realtime
-        try require(["idle","starting","active","stopping","error"].contains(stream.state) &&
-                    !(stream.area == nil && stream.state == "active"), "Invalid Realtime snapshot")
-        func index<T: NamedResource>(_ resources: [T], metadata: Bool = false) throws -> [String:T] {
-            var result = [String:T]()
+        try require(
+            ["idle", "starting", "active", "stopping", "error"].contains(stream.state)
+                && !(stream.area == nil && stream.state == "active"), "Invalid Realtime snapshot")
+        func index<T: NamedResource>(_ resources: [T], metadata: Bool = false) throws -> [String: T] {
+            var result = [String: T]()
             for value in resources {
                 let key = value.slug
-                try require(!value.name.isEmpty && key.utf8.count <= 48 &&
-                    key.wholeMatch(of: /[a-z0-9]+(?:-[a-z0-9]+)*/) != nil &&
-                    (metadata || !key.allSatisfy(\.isNumber)) && result[key] == nil,
+                try require(
+                    !value.name.isEmpty && key.utf8.count <= 48
+                        && key.wholeMatch(of: /[a-z0-9]+(?:-[a-z0-9]+)*/) != nil
+                        && (metadata || !key.allSatisfy(\.isNumber)) && result[key] == nil,
                     "Invalid name or duplicate/invalid slug: \(key)")
                 result[key] = value
             }
@@ -118,17 +129,22 @@ struct Configuration: Sendable {
         let all = try index(d.lights)
         let members = try index(stream.area?.lights ?? [])
         for lamp in d.lights + Array(members.values) {
-            try require(lamp.capabilities.valid && all[lamp.slug] != nil, "Invalid Kelvin range or unknown light: \(lamp.slug)")
+            try require(
+                lamp.capabilities.valid && all[lamp.slug] != nil,
+                "Invalid Kelvin range or unknown light: \(lamp.slug)")
         }
         for room in d.rooms {
             _ = try index(room.scenes)
             let caps = room.lights.compactMap { all[$0]?.capabilities }
-            try require(caps.count == room.lights.count && Set(room.lights).count == caps.count &&
-                        .union(caps) == room.capabilities, "Inconsistent membership or capabilities: \(room.slug)")
+            try require(
+                caps.count == room.lights.count && Set(room.lights).count == caps.count
+                    && .union(caps) == room.capabilities,
+                "Inconsistent membership or capabilities: \(room.slug)")
         }
         if let area = stream.area {
             _ = try index([area], metadata: true)
-            try require(.union(area.lights.map(\.capabilities)) == area.capabilities, "Inconsistent area capabilities")
+            try require(
+                .union(area.lights.map(\.capabilities)) == area.capabilities, "Inconsistent area capabilities")
         }
         self.data = d
         self.lights = all
@@ -137,11 +153,11 @@ struct Configuration: Sendable {
     }
 
     @concurrent static func fetch(_ location: String) async throws -> Self {
-        guard let url = URL(string: location), ["http","https"].contains(url.scheme), url.host != nil else {
+        guard let url = URL(string: location), ["http", "https"].contains(url.scheme), url.host != nil else {
             throw Invalid("Expected an HTTP config.json URL")
         }
         let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
-        let (bytes,response) = try await URLSession.shared.data(for: request)
+        let (bytes, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
             throw Invalid("Configuration HTTP status: \((response as? HTTPURLResponse)?.statusCode ?? 0)")
         }

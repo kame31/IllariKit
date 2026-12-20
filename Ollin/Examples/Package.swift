@@ -11,12 +11,15 @@ let package = Package(
     platforms: [.macOS("26.0")],
     dependencies: [
         .package(name: "IllariKit", path: "../.."),
-        .package(url: "https://github.com/eaviles/Ollin.git", revision: "8e43b5381a68de8ce0e7513e19e83874f9e0015c")
+        .package(
+            url: "https://github.com/eaviles/Ollin.git", revision: "8e43b5381a68de8ce0e7513e19e83874f9e0015c"),
     ],
-    targets: [.target(name: "Studio", dependencies: common, path: "Shared")] +
-        sketches.enumerated().map { index, name in
-            .executableTarget(name: name, dependencies: common + ["Studio"] +
-                (index == 0 ? [.product(name: "OllinOSC", package: "Ollin")] : []),
+    targets: [.target(name: "Studio", dependencies: common, path: "Shared")]
+        + sketches.enumerated().map { index, name in
+            .executableTarget(
+                name: name,
+                dependencies: common + ["Studio"]
+                    + (index == 0 ? [.product(name: "OllinOSC", package: "Ollin")] : []),
                 path: "0\(index + 1)-\(name)")
         }
 )
