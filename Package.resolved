@@ -1,0 +1,14 @@
+{
+  "originHash" : "b84eb05223c69434b6fe60d408e2425f28be2159c33f542474eec61d7b82ad4a",
+  "pins" : [
+    {
+      "identity" : "ollin",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/eaviles/Ollin.git",
+      "state" : {
+        "revision" : "8e43b5381a68de8ce0e7513e19e83874f9e0015c"
+      }
+    }
+  ],
+  "version" : 3
+}
