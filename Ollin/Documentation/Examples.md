@@ -6,6 +6,19 @@ All sketches start with `http://127.0.0.1:9001/config.json`. Set `ILLARI_URL` be
 
 **App default** omits transition time. Click the slider for 0...60 seconds or enter a precise value in the inspector and turn off Use App Default. Zero requests an immediate change. Loading a configuration or previewing an animation without playback sends no lighting commands. Begin at low gain and check power before increasing brightness.
 
+## Reading the sketches
+
+Start with `draw()` in the file named after the example. Ollin repeats this function every frame. A button returns true on the frame you click it. A slider returns a new value while you drag. Look for **Output to Illari** to see which actions reach the lights.
+
+| Start here | Try a small change |
+|---|---|
+| [SceneLauncher.swift](../Examples/02-SceneLauncher/SceneLauncher.swift) | Follow the scene from `chooseScene()` to `activate(_:)`. Change the last-request label. |
+| [ColorPicker.swift](../Examples/01-ColorPicker/ColorPicker.swift) | Change the initial hue. Compare the preview with the output in `sendChanges()`. [PickerUI](../Examples/01-ColorPicker/PickerUI.swift) and [OSCInput](../Examples/01-ColorPicker/OSCInput.swift) edit the same parameters. |
+| [GradientDesigner.swift](../Examples/03-GradientDesigner/GradientDesigner.swift) | Replace the middle stop's orange with green. Follow `moveStop(to:)` to see why moving a stop replaces the whole curve. |
+| [RealtimePlayground.swift](../Examples/04-RealtimePlayground/RealtimePlayground.swift) | Change the lightness in `wave(at:)`. Watch the local preview before pressing Start. |
+
+For a layout change, open [Layout.swift](../Examples/Shared/Layout.swift). Each panel starts with available space. `nextRow()` takes a row from the top, `bottomRow()` takes one from the bottom and `remaining` holds the preview or list. [Controls.swift](../Examples/Shared/Controls.swift) draws the shared buttons, lists and sliders.
+
 ## 01 · [Color Picker](../Examples/01-ColorPicker/ColorPicker.swift)
 
 `swift run --package-path Ollin/Examples ColorPicker`

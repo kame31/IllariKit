@@ -2,41 +2,62 @@ import IllariKit
 import Ollin
 import Studio
 
+/// Start here. One click on a scene produces one request, even on repeated clicks.
 @main final class SceneLauncher: Study {
-    private var roomID = "", last = "None"
-    private var page = 0
+    var selectedRoom: Target?
+    var lastRequest: String?
+
     override func draw() {
         begin("02   Scene launcher")
-        let rooms = rig.rooms
-        label("ROOMS", 52, 155, 16, mint)
-        if let i = list(
-            "rooms", rooms.map { $0.name + "   /   " + $0.slug }, 180, 9, selected: { rooms[$0].slug == roomID }
-        ) {
-            roomID = rooms[i].slug
-            page = 0
+        chooseRoom()
+        if let scene = chooseScene() {
+            activate(scene)
         }
-        let room = rooms.first { $0.slug == roomID }
-        let scenes = room?.scenes ?? []
-        label(room?.name.short(40) ?? "Choose a room", 416, 164, 26)
-        if room != nil && scenes.isEmpty { label("No saved scenes in this room", 416, 230, 18, dim) }
-        let lastPage = max(0, (scenes.count - 1) / 14)
-        page = min(page, lastPage)
-        for i in scenes.indices.dropFirst(page * 14).prefix(14) {
-            let scene = scenes[i]
-            let id = roomID + " / " + scene.slug
-            if button(
-                (scene.name + "  ·  " + scene.slug).short(32), 416 + Double(i % 2) * 330,
-                194 + Double(i % 14 / 2) * 50, 318, last == id)
-            {
-                scene.activate(transition: duration)
-                last = id
-            }
-        }
-        if lastPage > 0 {
-            if button("Previous", 416, 558, 134) { page = max(0, page - 1) }
-            if button("Next", 564, 558, 134) { page = min(lastPage, page + 1) }
-        }
-        label("Last requested    /    " + last.short(41), 416, 650, 18, mint)
         finish()
+    }
+
+    // MARK: - Interface
+
+    func chooseRoom() {
+        var panel = sidebar
+        label("Rooms", in: panel.nextRow())
+        if let room = targetList(
+            rig.rooms, in: panel.remaining, id: "rooms", selected: selectedRoom?.slug ?? "")
+        {
+            selectedRoom = room
+        }
+    }
+
+    func chooseScene() -> RoomScene? {
+        var panel = stage
+        guard let room = selectedRoom else {
+            label("Choose a room to see its scenes", in: panel.remaining, align: .center)
+            return nil
+        }
+        label(room.name, in: panel.nextRow(), color: .white)
+        label("Last requested   /   " + (lastRequest ?? "None"), in: panel.bottomRow())
+        guard !room.scenes.isEmpty else {
+            label("No saved scenes in this room", in: panel.remaining, align: .center)
+            return nil
+        }
+
+        return list(
+            room.scenes, in: panel.remaining, id: "scenes/" + room.slug, columns: 2,
+            title: { $0.name + "   /   " + $0.slug },
+            selected: { self.requestName($0) == self.lastRequest })
+    }
+
+    // MARK: - Output to Illari
+
+    // Scene slugs are unique only inside their room.
+    func requestName(_ scene: RoomScene) -> String { scene.room.slug + " / " + scene.slug }
+
+    func activate(_ scene: RoomScene) {
+        scene.activate(transition: duration)
+        lastRequest = requestName(scene)
+    }
+
+    override func didReload() {
+        if selectedRoom?.lights.isEmpty == true { selectedRoom = nil }
     }
 }
