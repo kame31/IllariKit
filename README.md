@@ -5,9 +5,9 @@ IllariKit is the developer toolkit for **Illari by Lumos Ra**. Discover the ligh
 - **[Ollin and Swift](Ollin/README.md)** — Install the macOS package, run a sketch or explore the [API](Ollin/Documentation/API.md) and [four interactive examples](Ollin/Documentation/Examples.md).
 - **[OSC Developer Reference](Documentation/OSC/DeveloperReference.md)** — Use any OSC sender. Start with the [configuration specification](Documentation/OSC/ConfigurationSpecification.md), [JSON Schema](Documentation/OSC/config.schema.json) and [synthetic snapshot](Documentation/OSC/config.example.json).
 
-## Start without a GUI
+## Start with an empty Ollin canvas
 
-Enable OSC and open [First Light](Ollin/Examples/00-FirstLight/main.swift). Supply your Config URL in `Illari("http://127.0.0.1:9001/config.json")`. Run `swift run --package-path Ollin/Examples FirstLight` to list lights, rooms and the selected Entertainment area without changing the lights.
+Open [Ollin/Examples/Package.swift](Ollin/Examples/Package.swift) in Xcode and choose **FirstLight**. Set the Config URL in [FirstLight.swift](Ollin/Examples/00-FirstLight/FirstLight.swift) and press Run. The sketch prints lights, rooms, scenes and the selected Entertainment area to the debug console. It leaves the lights unchanged.
 
 ## Try a sketch
 
@@ -17,7 +17,7 @@ Enable OSC in Illari and copy its Config URL. This sketch previews orange locall
 import Ollin
 import IllariKit
 
-@main final class FirstLight: Sketch {
+@main final class OrangeLight: Sketch {
     let illari = Illari("http://127.0.0.1:9001/config.json")
     let swatch = Color.orange
 

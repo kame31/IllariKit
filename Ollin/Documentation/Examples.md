@@ -2,21 +2,21 @@
 
 Enable OSC and open the [Examples package](../Examples/Package.swift) in Xcode, or run the commands below from the repository root. Each sketch imports the local IllariKit package. The [shared canvas](../Examples/Shared/Study.swift) contains the connection, status strip and common controls.
 
-## 00 · [First Light](../Examples/00-FirstLight/main.swift)
+## 00 · [First Light](../Examples/00-FirstLight/FirstLight.swift)
 
-No window or draw loop is needed. Supply the complete configuration URL directly in the initializer. This example uses the local Illari URL.
+Open the Examples package in Xcode, choose **FirstLight** and press Run. Set the Config URL directly in the sketch.
 
 ```swift
 let illari = Illari("http://127.0.0.1:9001/config.json")
 ```
 
-Run `swift run --package-path Ollin/Examples FirstLight` to print the lights, rooms and selected Entertainment area with its members. The [console helper](../Examples/00-FirstLight/PrintResources.swift) prints slugs in brackets. Discovery v1 exposes at most one selected area.
+The black canvas is your starting point. Try changing `background(.black)` to `background(.orange)` in `draw()`. This changes only the sketch window.
 
-To turn on a color light at 10% brightness in orange, pass its slug, for example `swift run --package-path Ollin/Examples FirstLight desk-lamp`. The program flushes the request before exiting. With no slug it leaves lighting unchanged.
+Open the Xcode debug console to see the inventory. In `setup()`, `extend(illari)` attaches the client and `onReady` waits for discovery. The loops print lights, rooms, each room's lights and scenes, and the selected Entertainment area with its members. Slugs appear in brackets. Scene slugs belong to their room.
 
 ## Interactive sketches
 
-The four graphical sketches start with `http://127.0.0.1:9001/config.json`. Set `ILLARI_URL` before launch or edit **Config URL** in Ollin's inspector (⌘/) and click **Reload** or press **R**. The bottom strip shows discovery, session state, reason and the last client diagnostic. Use the page arrows for longer lists.
+The four sketches with controls start with `http://127.0.0.1:9001/config.json`. Set `ILLARI_URL` before launch or edit **Config URL** in Ollin's inspector (⌘/) and click **Reload** or press **R**. The bottom strip shows discovery, session state, reason and the last client diagnostic. Use the page arrows for longer lists.
 
 **App default** omits transition time. Click the slider for 0...60 seconds or enter a precise value in the inspector and turn off Use App Default. Zero requests an immediate change. Loading a configuration or previewing an animation without playback sends no lighting commands. Begin at low gain and check power before increasing brightness.
 
