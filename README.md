@@ -5,9 +5,9 @@ IllariKit is the developer toolkit for **Illari by Lumos Ra**. Discover the ligh
 - **[Ollin and Swift](Ollin/README.md)** — Install the macOS package, run a sketch or explore the [API](Ollin/Documentation/API.md) and [four interactive examples](Ollin/Documentation/Examples.md).
 - **[OSC Developer Reference](Documentation/OSC/DeveloperReference.md)** — Use any OSC sender. Start with the [configuration specification](Documentation/OSC/ConfigurationSpecification.md), [JSON Schema](Documentation/OSC/config.schema.json) and [synthetic snapshot](Documentation/OSC/config.example.json).
 
-## Start with an empty Ollin canvas
+## Start with First Light
 
-Open [Ollin/Examples/Package.swift](Ollin/Examples/Package.swift) in Xcode and choose **FirstLight**. Set the Config URL in [FirstLight.swift](Ollin/Examples/00-FirstLight/FirstLight.swift) and press Run. The sketch prints lights, rooms, scenes and the selected Entertainment area to the debug console. It leaves the lights unchanged.
+Open [Ollin/Examples/Package.swift](Ollin/Examples/Package.swift) in Xcode and choose **FirstLight**. Set the Config URL in [FirstLight.swift](Ollin/Examples/00-FirstLight/FirstLight.swift) and press Run. The sketch prints lights, rooms, scenes and the selected Entertainment area to the debug console. It automatically sends a random color to a randomly chosen color light every second, with a one-second transition.
 
 ## Try a sketch
 

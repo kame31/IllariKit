@@ -13,7 +13,7 @@ Append each suffix to any supported base. Standard bases are `/light/{slug}` and
 | /hue | hue(h) | — | uniform, parity, coalescing |
 | /saturation | saturation(s) | — | uniform, parity |
 | /lightness | lightness(l) | — | uniform, parity |
-| /hsl | hsl(h,s,l), rgb(r,g,b), color(c) | — | uniform, parity, selectionAndCallback |
+| /hsl | hsl(h,s,l), rgb(r,g,b), color(c) | 00 | uniform, parity, selectionAndCallback |
 | /ct | temperature(k) | — | uniform, parity |
 | /brightness | brightness(b) | 01, 03 | uniform, parity, coalescing |
 | /b | b(gain) | — | uniform, parity |
@@ -42,7 +42,7 @@ Run `swift test` from the root. The suite uses synthetic discovery, a recording 
 
 ## Manual hardware checklist
 
-- [ ] Verify consent, a safe low gain, Illari Config URL, UDP endpoint and Message Monitor. Start all sketches and reload without light changes.
+- [ ] Verify consent, a safe low gain, Illari Config URL, UDP endpoint and Message Monitor. Check First Light for one random color request per second with a one-second transition. Verify that the four interactive sketches start and reload without light changes.
 - [ ] Select one light and its room together. Check one native room request, On/Off retention, gain zero and recovery, CT bounds, omitted, zero and fractional transitions.
 - [ ] Exercise the six picker bindings, release a fast drag and check the final value.
 - [ ] Recall the same scene twice and verify both requests and physical behavior.

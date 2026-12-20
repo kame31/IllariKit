@@ -10,7 +10,7 @@ Open the Examples package in Xcode, choose **FirstLight** and press Run. Set the
 let illari = Illari("http://127.0.0.1:9001/config.json")
 ```
 
-The black canvas is your starting point. Try changing `background(.black)` to `background(.orange)` in `draw()`. This changes only the sketch window.
+**First Light sends colors automatically.** Once discovery is ready, `draw()` checks the elapsed seconds, chooses a random color-capable light and requests a random hue with a one-second transition. Power and master brightness stay unchanged. Turn on a color light at a comfortable brightness before running. The canvas stays black. Stop the sketch to end the requests.
 
 Open the Xcode debug console to see the inventory. In `setup()`, `extend(illari)` attaches the client and `onReady` waits for discovery. The loops print lights, rooms, each room's lights and scenes, and the selected Entertainment area with its members. Slugs appear in brackets. Scene slugs belong to their room.
 

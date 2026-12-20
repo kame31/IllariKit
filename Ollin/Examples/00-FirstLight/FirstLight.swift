@@ -39,7 +39,18 @@ import IllariKit
     }
 
     override func draw() {
-        // Start drawing here. The sketch leaves your lights unchanged.
         background(.black)
+        guard illari.state == .ready else { return }
+
+        // Trigger once per second, regardless of the frame rate.
+        guard time >= 1, every(1) else { return }
+
+        let colorLights = illari.lights.filter { $0.capabilities.color }
+        guard let light = colorLights.randomElement() else { return }
+
+        // Change only the color. Keep the lamp's power and brightness.
+        let hue = Double.random(in: 0..<1)
+        let color = Color(hue: hue, saturation: 1, brightness: 1)
+        light.color(color, transition: 1)
     }
 }

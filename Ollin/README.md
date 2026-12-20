@@ -61,6 +61,7 @@ Click to request color and gain. An explicitly powered-off lamp can retain that 
 From the repository root, `swift build` builds the library and `swift test` runs offline tests. Open **Ollin/Examples/Package.swift** in Xcode and choose a scheme, or run one of these commands. All use the local checkout.
 
 ```sh
+# FirstLight automatically sends one random color per second.
 swift run --package-path Ollin/Examples FirstLight
 swift run --package-path Ollin/Examples ColorPicker
 swift run --package-path Ollin/Examples SceneLauncher
